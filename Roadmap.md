@@ -26,7 +26,7 @@ Current state as of writing this: 0.2.5. is out https://github.com/eclipse/kuksa
 
 **Why:** Almost all deployments will have security goals, and currently databroker supports none. The main goals security  here are: Confidentiality: Having an encrypted connection as interaction with databroker might be over any kind of network in the car. Also as not every kuksa.val client will be allowed to perform all operations in all parts of the data model, authorisation is needed.  
 
-**When:** Q4/2022-Q1/2023
+**When:** Q1/2023
 
 **Content:**
  - Enabling TLS in databroker
