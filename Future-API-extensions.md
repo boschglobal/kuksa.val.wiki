@@ -123,7 +123,7 @@ Implementing a bidirectional streaming interface is harder than implementing una
 (the resulting libraries would not be more complicated for end users though)
 
 ## Showcase
-The full `.proto` specification for this proposal can be found [here](https://raw.githubusercontent.com/boschglobal/kuksa.val/feature/provider_api/kuksa_databroker/proto/sdv/databroker/v1/provider.proto).
+The full `.proto` specification for this proposal can be found [here](https://github.com/boschglobal/kuksa.val/blob/feature/provider_api/kuksa_databroker/proto/sdv/databroker/v1/provider.proto).
 
 In the same branch there is a working prototype of a [client](https://github.com/boschglobal/kuksa.val/blob/feature/provider_api/python/provider/provider.py) and [server](https://github.com/boschglobal/kuksa.val/blob/feature/provider_api/python/provider/provider_endpoint.py) showcasing its usage.
 
