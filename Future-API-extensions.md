@@ -83,10 +83,11 @@ VSS defines three types of signals:
 
 An actuator acts as both something you can actuate and something providing values (a sensor).
 It's not even necessarily the same component providing the implementation of these separate concerns.
-Therefore, the current proposal means a VSS actuator would push `Actuator(path)` to the server in
-order to receive `ActuateCommand`s, and would push `Sensor(path)` for the sensor information.
+Therefore, the current proposal is that VSS actuators push `Actuator(path)` to the server in
+order to receive `ActuateCommand`s, and push `Sensor(path)` & `SensorData` when they are providing
+sensor data.
 
-The alternative would be to duplicate everything in `Sensor` in `Actuator`.
+The alternative would be to duplicate everything in `Sensor` for `Actuator`.
 
 
 #### TODO
