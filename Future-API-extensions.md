@@ -1,26 +1,163 @@
-While the current API supports solid support for getting/setting and subscribing. There may be some extensions to increase system performance or capabilities
+While the current API provides comprehensive support for getting, setting and subscribing to both VSS data and metadata, there is room for improvements in terms of features and system efficiency.
 
-# Streaming API for setting datapoints
+# Identified areas of possible improvements
 
-Currently we have a set RPC, e.g. individual calls for each set, specifying what is to be set to which value. Especially feeders usually continously set the same (set of) VSS datapoints.
-Having a streaming API/GRPC streams for this might give us some efficiency gains in terms of CPU usage/achievable throughput
+## Performance / runtime footprint
+Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. The current API (`kuksa.val.v1`) uses unary GRPC calls for `Set` operations, which is less efficient in terms of throughput when compared to GRPC streams. It's also more
+CPU intensive.
+
+Improvements:
+* Higher throughput.
+* Reduced CPU load.
+
+What's needed:
+* Introduce a streaming (GRPC) interface for providing sensor data.
+
+## Provider control and provider capabilities
+
+### Control the rate of updates
+
+Users of sensor data can have different preferences with regard to how often they would like
+to receive updates. E.g. Vehicle.Speed is updated 100 times per second, but a consumer would
+only need it 1 time per second. This would introduce uneccessary processing requirements on
+the consumer. If this was the only consumer, it would also represent unnecessary load on the
+system to constantly send high frequency sensor data when no one actually needs it.
+
+Currently there is no way for databroker to know how often a provider should provide updates.
+There is also no way for clients to instruct databroker of what rate they want. Sensor data is just sent at the rate it is received and providers are just sending sensor data at the rate
+they themselves decide.
+
+If a consumer can communicate this wish, there are several options for improvement.
+
+Improvements:
+* Reduction in processing power of consumers by adapting the update rate based on their
+  preferenses.
+* Reduction in processing power of providers by informing them of the needed update rate.
+
+What's needed:
+* Introduce a way for clients to tell databroker of their preferred rate of updates.
+* Introduce a way for databroker to tell providers of highest needed frequency of sensor
+  data to which they can then adapt.
+
+Optionally needed:
+* Databroker could potentially downsample the rate of updates to exactly match the
+  preferens of the consumer. If downsampling is to be done in databroker an open question is what strategy to use. Simple would be to just drop some signals. An alternative could be
+  to use a (moving) average.
 
 
-# "Control plane", more fine grained feeder control
-With current API databroker is "dumb"/oblivious wrt to requirements by applications or feeder capabilites: Applications can just get/set whatever they want. We should always support this mode of operation (easy to implement), but with something of a "control plane" we could get additional features/efficiency gains
+### Differentiate between different providers of the same VSS data
 
-## Aliveness/Availability
-If a feeder where able to tell databroker how often a value will be updated, this information can be used by databroker to ascertain whether a certain signal is "alive", which in turn can be used to inform consumers. Similarly even being able to communicate the intent of "feeding" a value (not the same as registereing a datapoint), could be used to trac "availability" of a signal
+Different sensors can provide data that is mapped to the same VSS signal / entry.
+This data can be of different resolution and / or quality. For example, an accelerometer
+can be used to infer the current speed of a vehicle, but a speedometer would probably
+provide a higher quality measurement. In the same way that a consumer could instruct
+databroker of a preferred update rate, it could also instruct the databroker of what
+accuracy of a sensor it needs.
 
-## Sample rate control
-Especially for continuous signals, consumers might not need the highest available frequency, i.e. maybe speed is updated 100 times per second, but a an consumer only needs it 1 per second. If a consumer can communicate this wish, there are several options for improvement
- - databroker might only npotify the app at most/exactly 1 time per second. The signal might still be fed at a high resolution, but the consumer does not need to invest the processing power to digest each value
- - with a feeder control plane, a feeder might be instructed which is the highest needed frequency, and it might choose to adapt
-When downsampling in dataroker or in the feeders, an open question is, which strategy to use, simple ones would be just dropping some signals or alternatively doing a (moving)average.
+It's currently possible for multiple providers to set the same VSS entry, but there is no
+way for databroker to differentiate between them in any way.
+
+It could make sense to introduce a way for providers to describe themselves in order to
+make it possible to differentiate between them with regard to update rates, power consumption, accuracy or quality of their sensor data.
+
+This would give databroker the clients a way to to differentiate (and choose) different
+sources of data and make informed decisions based on that.
+
+Improvements:
+* Fallback when sensor information from one sensor isn't available.
+* Choose between providers based on needed quality / accuracy of sensor.
+* Get extended information of the sensor information.
+
+What's needed:
+* Introduce a way for providers to describe their capabilities and properties of their
+  provided sensor data.
+
+Optionally needed:
+* Introduce a way for consumers to tell databroker of their needed quality / accuracy
+  of VSS signal.
 
 
-# Design proposal
-Most, if not all, of the improvements listed above can be gained by introducing a bidirectional streaming API for Providers&trade; as proposed below.
+### Data Aliveness/Availability
+
+The VSS signals / datapoints that are accessed through databroker can have a value and a
+timestamp. If they have never been set, they will have neither.
+
+There is no way for databroker to know if a value is up to date or not, since it doesn't
+have any information with regard to how often it should be updated or a way to determine
+if a provider has stopped providing data.
+
+For signals with a fixed update rate, it would theoretically be possible for either
+clients or the databroker to determine if a signal is up to date, by keeping track of the
+time since the last update.
+
+The providers of sensor data would be better suited to know the rate of update, and if
+the databroker where provided this information, it could automatically determine if a
+sensor hasn't been update within it's expected time window.
+
+If there was a way to determine the availability of providers, the databroker could
+automatically determine that a signal was stale if it's provider is no longer available.
+
+Improvements:
+* Track availability / liveness of a VSS signal.
+
+What's needed:
+* Introduce a way to signal that a signal is available / not available (in `kuksa.val.v1`).
+* Introduce a way for providers to tell databroker of a signals time to live (TTL).
+* Introduce a way for databroker to track availability of providers (and which VSS signals
+  they are providing).
+* Implement tracking of TTL in databroker to automatically set unavailable status to signals
+  that have not been updated in time.
+
+
+# Exploring a design of a bidirectional streaming API
+
+This represent one way to design an interface that would enable most of the improvements
+listed above and provide a clear path forward for introducing more.
+
+
+## Design choices
+
+In this design, a single bidirection stream is used to provide everything needed by
+providers:
+`rpc Provide(stream ProviderRequest) returns (stream ProviderResponse);`
+ 
+This combines the control channel and the data channel into one. An alternative
+would be to split it into two bidirectional streams, one for control and the other
+for data. I'm not sure which makes the most sense.
+
+#### Stream
+By having an open stream (at all) between databroker and the provider, both ends
+can detect if the other goes away.
+
+Furthermore:
+
+A stream from provider -> databroker:
+- Enables higher throughput for sensor data updates and lower CPU usage.
+
+A stream from databroker -> provider:
+- Provides a way for databroker to send control commands to this provider.
+- Provides a way for databroker to send errors to this provider.
+
+#### Bidirectional stream
+
+A bidirectional stream between Provider <-> databroker
+- Provides databroker with a way to associate information sent from the provider
+  (e.g. capabilities, which actuators it provides, which sensors etc) with the stream
+  it uses to control it.
+
+#### Actuators
+VSS defines three types of signals:
+* Attribute
+* Sensor
+* Actuator
+
+An actuator acts as both something you can actuate and something providing values (a sensor).
+It's not even necessarily the same component providing the implementation of these separate concerns. With this in mind, a provider providing an VSS actuator would in this design provide
+an `Actuator(path)` to the server in order to receive `ActuateCommand`s, and provide
+`Sensor(path)` and send `SensorData` when they are providing sensor data.
+
+The alternative would be to duplicate everything in `Sensor` for `Actuator`s.
+
 
 ## Overview
 The stream in each direction would consist of different "messages" implemented with `oneof {...}`.
@@ -73,68 +210,17 @@ message ProviderResponse {
 
 ```
 
-## Design choices
-
-#### Actuators
-VSS defines three types of signals:
-* Attribute
-* Sensor
-* Actuator
-
-An actuator acts as both something you can actuate and something providing values (a sensor).
-It's not even necessarily the same component providing the implementation of these separate concerns.
-Therefore, the current proposal is that VSS actuators push `Actuator(path)` to the server in
-order to receive `ActuateCommand`s, and push `Sensor(path)` & `SensorData` when they are providing
-sensor data.
-
-The alternative would be to duplicate everything in `Sensor` for `Actuator`.
-
-
-#### TODO
-...
-
-## Pros
-#### Health check / availability
-The server can instantly know if a provider goes offline since there is an open stream to it.
-The provider can instantly know if the server goes offline since there is an open stream to it.
-
-#### Sensor availability / liveness
-Availability status / liveness is possible to determine for all VSS actuators and sensors.
-It's also possible for attributes, but requiring it might make less sense.
-
-Implementors of providers (who probably know more about a specific sensor) can provide the server
-with the information it needs to automatically detect unavailable data.
-
-#### Sensor control
-Since the server knows which control channel controls which sensor, it can direct a provider
-to stop providing data, or provide it at a different rate. This could also be solved by having
-providers implement a GRPC service, and telling the server where to find this (and connect to it).
-Having a bidirection stream avoids the need for that.
-
-#### Footprint & performance
-Having an open stream is less taxing on the CPU than making a lot of unary RPC calls.
-This will (based on workstation perf tests) result in massive throughput and/or CPU
-load performance gains. Benchmarks to be added.
-
-If the time between calls is "longer" (and the non-performance related benefits don't apply),
-this probably wont matter and could lead to lower memory consumption if used in place of an open stream.
-
-## Cons
-Implementing a bidirectional streaming interface is harder than implementing unary RPC calls.
-(the resulting libraries would not be more complicated for end users though)
-
-## Showcase
 The full `.proto` specification for this proposal can be found [here](https://github.com/boschglobal/kuksa.val/blob/feature/provider_api/kuksa_databroker/proto/sdv/databroker/v1/provider.proto).
 
 In the same branch there is a working prototype of a [client](https://github.com/boschglobal/kuksa.val/blob/feature/provider_api/python/provider/provider.py) and [server](https://github.com/boschglobal/kuksa.val/blob/feature/provider_api/python/provider/provider_endpoint.py) showcasing its usage.
 
-For example:
+This includes:
 * Rate control
-* Start / Stop
+* Sending Start / Stop instruction to the provider
 * Availability detection of providers
-* Availability detection of servers
+* Availability detection of server
 
-It also showcases that it's possible to wrap the GRPC interface in a simple library for users, i.e.
+It also showcases that it's possible to wrap this GRPC interface in a simple library for users, i.e.
 ```python
     provider = Provider()
     provider.start()
