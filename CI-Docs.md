@@ -1,5 +1,13 @@
 Some information how current CI is structured.
 
+# Generic goals
+As little dependency to GH Action for "core tasks" as possible, that means
+ - most builds run as/un docker containers
+ - install as little as possible dependencies on the runner
+
+In general, rather invest in hardware/runtime (within reasons) instead of optimizing builds. Optimization is rather spend on the product
+
+# Self-hosted runners
 For performance critical tasks, self-hosted runners are used (as the GH ones sometimes are slow, and thus time out after 6h). Potentially with self-hosted runners, more jobs can run in parallel.
 
 The main goal is, that the runners do not need much special configuration, they just require buildx enabled docker.
