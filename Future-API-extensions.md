@@ -38,7 +38,7 @@ they themselves decide.
 If a consumer can communicate this wish, there are several options for improvement.
 
 Improvements:
-* Reduction in load for consumers by adapting the update rate based on their preferenses.
+* Reduction in load for consumers by adapting the update rate based on their preferences.
 * Reduction in load for for providers by propagating needed update rate.
 * Reduction in load for databroker by disabling unneeded providers.
 
@@ -49,7 +49,7 @@ What's needed:
 
 Optionally needed:
 * Databroker could potentially downsample the rate of updates to exactly match the
-  preferens of the consumer. If downsampling is to be done in databroker an open question is what strategy to use. Simple would be to just drop some signals. An alternative could be
+  preference of the consumer. If downsampling is to be done in databroker an open question is what strategy to use. Simple would be to just drop some signals. An alternative could be
   to use a (moving) average.
 
 
