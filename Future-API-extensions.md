@@ -9,6 +9,7 @@ CPU intensive.
 Improvements:
 * Higher throughput.
 * Reduced CPU load.
+* Lower latency (probably, hasn't been measured)
 
 What's needed:
 * Introduce a streaming (GRPC) interface for providing sensor data.
