@@ -70,7 +70,7 @@ We do not need to catch all use cases on day one. But of course there should be 
 > 
 > I explicitly had Get Set Subscribe in the original databroker prototype, and a the separate Feeder interface for the feeder side. But the Set was removed and replaced with "custom services" for everything that needed to be set.
 
-### Design considerations
+## Design considerations
 
 The current design is mostly based on the protocol used by kuksa-val-server.
 
@@ -80,7 +80,7 @@ In order to ensure that the API we now introduce represents an improvement over 
 
 The following is the start of an effort to try to document these design choices and considerations that where made. There are some that are already reflected in the current databroker implementation, but missing in `kuksa.val.v1`. And there are some that where put on hold until there was time to come up with a finished design or for time to implement them.
 
-#### Performance / runtime footprint
+### Performance / runtime footprint
 Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
 
 The current design of `kuksa.val.v1` only provides unary call to set values. This represents a pure regression when compared to the databroker API.
@@ -112,7 +112,7 @@ Improvements:
 What's needed:
 * Introduce a streaming (GRPC) interface for providing sensor data.
 
-## Provider control and provider capabilities
+### Provider control and provider capabilities
 
 Open questions:
 
@@ -122,7 +122,7 @@ It only makes sense for consumers to request their preferred rate of updates whe
 subscribing to a sensor of type CONTINUOUS. That would be an argument for providing this
 information as part of the VSS metadata, so that it doesn't vary between vehicles.
 
-#### Control the rate of updates
+### Control the rate of updates
 
 Users of (continuous) sensor data can have different preferences with regard to how often
 they would like to receive updates. E.g. Vehicle.Speed is updated 100 times per second, but
@@ -156,7 +156,7 @@ It could also make sense to introduce a way to request a momentary value from a 
 which would be used if a consumer only requests a momentary value (and doesn't subscribe).
 
 
-#### Differentiate between different providers of the same VSS data
+### Differentiate between different providers of the same VSS data
 
 Different sensors can provide data that is mapped to the same VSS signal / entry.
 This data can be of different resolution and / or quality. For example, an accelerometer
@@ -192,7 +192,7 @@ Optionally needed:
   of VSS signal.
 
 
-#### Data Aliveness/Availability
+### Data Aliveness/Availability
 
 The VSS signals / datapoints that are accessed through databroker can have a value and a
 timestamp. If they have never been set, they will have neither.
