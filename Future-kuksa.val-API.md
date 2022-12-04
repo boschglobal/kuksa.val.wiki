@@ -363,19 +363,16 @@ It also showcases that it's possible to wrap this GRPC interface in a simple lib
 
 # Appendix
 
-### Provider API (proto)
+### Provider API (full proto)
+
 ```proto
 import "google/protobuf/timestamp.proto";
-import "sdv/databroker/v1/types.proto";
+import "kuksa/val/v1/types.proto";
 
 service VAL {
-  rpc Get(GetRequest) returns (GetResponse);
-  rpc Set(SetRequest) returns (SetResponse);
-  rpc Subscribe(SubscribeRequest) returns (stream SubscribeResponse);
-
-  rpc Provide(stream ProviderRequest) returns (stream ProviderResponse);
-
-  rpc GetServerInfo(GetServerInfoRequest) returns (GetServerInfoResponse);
+    // ... The messages and methods e.g. `Get`, `Set`, `Subscribe` that
+    //     are also part of `VAL` are left out (for clarity)
+    rpc Provide(stream ProviderRequest) returns (stream ProviderResponse);
 }
 
 message ProviderRequest {
