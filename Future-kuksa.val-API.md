@@ -80,6 +80,10 @@ In order to ensure that the API we now introduce represents an improvement over 
 
 The following is the start of an effort to try to document these design choices and considerations that where made. There are some that are already reflected in the current databroker implementation, but missing in `kuksa.val.v1`. And there are some that where put on hold until there was time to come up with a finished design or for time to implement them.
 
+### Returning a result when setting actuators
+
+TBD
+
 ### Performance / runtime footprint
 Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
 
