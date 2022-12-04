@@ -245,7 +245,7 @@ once set they should be valid indefinitely.
 ## Exploring a design of a bidirectional streaming API
 
 This represent one way to design an interface that would enable most of the improvements
-listed above and provide a clear path forward for introducing more.
+listed above and provide a clear path forward for introducing them.
 
 
 ## Design choices
