@@ -1,10 +1,109 @@
-While the current API provides comprehensive support for getting, setting and subscribing to both VSS data and metadata, there is room for improvements in terms of features and system efficiency.
+### Current APIs / protocols
+SDV databroker has been merged into the KUKSA.val project. Because of this, there are currently two different APIs and protocols in use by components and downstream users.
 
-# Identified areas of improvement
+* **`KUKSA.val Protocol`** <br>
+  This is implemented by kuksa-val-server.
+
+  It is a websocket based interface that is based on [VISS v1](https://www.w3.org/TR/vehicle-information-service/) and [VISS v2](https://www.w3.org/TR/viss2-core/).
+
+  It deviates from the standards by using the `"set"` method to set "current values" of all signals. As a result of this, it also needed to introduce the concept of attributes and is using these in order to set "targetValue" for actuators.
+
+  It provides users with the ability to get / set and subscribe to values and target values of VSS signals. It also allows the user to get metadata of the VSS signals.
+
+  A python library / API (`kuksa_client.KuksaThreadClient`) is available, which provides an implementation of this protocol.
+
+* **`sdv.databroker.v1`**
+
+  This is implemented databroker.
+
+  It is a gRPC API / protocol that isn't based on a standard, but instead tries to follow the semantics of VSS by providing a user facing API that allows users to get, set and subscribe to signals as described by the VSS model. Subscribing is done using a streaming interface where the users provides a SQL based query to select signals and provide optional conditions for when to receive notifications.
+
+  It uses separate methods for setting "current values" of signals, and providers can choose to either stream these or update them using unary calls.
+
+In addition to this, there is a unused gRPC service implemented by kuksa-val-server.
+* ~**`kuksa_grpc_if`** gRPC API / protocol~ (not used) <br>
+  This API / protocol resembles the KUKSA.val Protocol described above.
+
+### New API
+
+#### Design of `kuksa.val.v1`
+
+The design is based on the previous [GRPC API in kuksa-val-server](#kuksa-val-server-GRPC-API).
+
+The specific design goals of the API have not been clearly described as far as I know, but the Roadmap states that:
+> **What**: Trying to integrate the various KUKSA components (better) with databroker and future-proofing API
+>
+> **Why**: Integrating some things we learned from the past years and take VSS developments into account. Enabling more of the existing KUKSA.val infrastructure to work with databroker
+
+and here's the relevant [issue #308](https://github.com/eclipse/kuksa.val/issues/308) and [PR #320](https://github.com/eclipse/kuksa.val/pull/320) where (some) of the design discussions took place.
+
+Excerpts from the discussion:
+
+> Open questions:
+>
+>* Do we want the "Update" streaming also in base? It does seem useful for some feeders (even though can feeder is not using it atm)
+>
+>* We still need to think how/if at all we want to unify some of the metadata things. kuksa.databroker and kuksa.val-server differ a little bit here: val-server can do "everything"; but basically because it does not care at all, it just gives you verbatim JSON snippets of the underlying VSS model. databroker gives out structured data, but that of course then is limited to the field it supports directly. One important thing, that probably apps/feeders might want to know is at least querying the datatype of an entry. Also the "registering" of datapoints is almost but not quite entirely unlike the updateMetadata/tree in val-server and again, teaching the server new entries during runtime is a valid thing
+
+
+> Some rationale for decisions/changes
+> 
+> * in the end decided to not use fieldmasks, for two reasons
+>   * I assume they would be needed often (I think most apps will want to restrict information they get/query specifically for what they need), and that is not the most efficient thing to do doing all thos handling of strings on the wire and in grpc libs
+>   * The approach now is defintely "less generic", and more tied to the VSS view of the world. I think that is good int his case
+> * Modelled a Datapoint more completely following VSS
+> * Used "oneof" pattern for optional fields
+> * Did not add the "Streaming set" functions -> Currently we have literally almost no idea about our performance, or even the requirements, or if we are even the bottleneck. This can always be added later
+> * Did not differentiate between "Single Set/Get" and "Batch Set/Get", I think the functions now cover everything, and we can always do the "single without needing to create a list" sugar-coating in the SDK
+> * Moved the status (as in "server status", i.e. acces denied, path not found etc. out of the (VSS) values, because it is a different thing. Still retained the ability to give individual feedback to set/get paths
+
+Here are a few snippets from the Teams discussion that took place in parallell.
+> [8/23 2:41 PM] <br>
+We do not need to catch all use cases on day one. But of course there should be a natural way to extend. Currently "in reality" the biggest issue we face databroker side is, that we can not "set" actuators, and even the simplest "set a bool" thing needs a weird one-of "servive". At least that us my feeling talking to people
+>
+>But in the midterm I'd really like to operate the Wipers and Seat using VSS/databroker + some "reverse fedder" alone. Of course SDV will need "services", for complex things, but everything I saw in hackathons and PoCs these days is so primitive, a databroker/VSS only way would really be nice
+
+--
+
+> 8/23 2:44 PM<br>
+> Yeah, I didn't really understand the thought process behind that.
+> 
+> I explicitly had Get Set Subscribe in the original databroker prototype, and a the separate Feeder interface for the feeder side. But the Set was removed and replaced with "custom services" for everything that needed to be set.
+
+# Design considerations
+
+The current design is mostly based on the protocol used by kuksa-val-server.
+
+The design considerations of the databroker API hasn't been documented in an appropriate way, which means that the things that can't be observed in the current implementation isn't available for considerations.
+
+In order to ensure that the API we now introduce represents an improvement over current state of affairs, these should be taken into account as well.
+
+Furthermore, future extensions will in some cases depend on designing the API with these extensions in mind (i.e. it should be possible to extend in this way).
+
 
 ## Performance / runtime footprint
-Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. The current API (`kuksa.val.v1`) uses unary GRPC calls for `Set` operations, which is less efficient in terms of throughput when compared to GRPC streams. It's also more
-CPU intensive.
+Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
+
+The current design of `kuksa.val.v1` only provides unary call to set values. This represents a pure regression when compared to the databroker API.
+
+It's not a huge issue (in practice) if users avoid using `kuksa_client.KuksaClientThread()`. If they use that, I would say it's barely usable for e.g. CAN in it's current form.
+
+**Python performance setting signal values**
+
+| Set only                    | type  |    throughput  |
+|-----------------------------|-------|---------------:|
+| kuksa_client (<sup>1</sup>) |       |   ~     80 / s |
+| kuksa.grpc   (<sup>2</sup>) | async |   ~  2 500 / s |
+| kuksa.val.v1 (<sup>3</sup>) | async |   ~  6 500 / s |
+| kuksa.val.v1 (<sup>3</sup>) | sync  |   ~  9 000 / s |
+| databroker   (<sup>3</sup>) | sync  |   ~ 26 000 / s |
+
+<sup>1</sup> kuksa_client is using `kuksa_client.KuksaClientThread()`
+
+<sup>2</sup> kuksa.grpc is using `kuksa_client.grpc` without the legacy `kuksa_client.KuksaClientThread()` wrapping it
+
+<sup>3</sup> uses the generated grpc lib directly
+
 
 Improvements:
 * Higher throughput.
@@ -17,6 +116,7 @@ What's needed:
 ## Provider control and provider capabilities
 
 Open questions:
+
 Should the "change type" of a sensor (i.e. CONTINUOUS vs ON_CHANGE) be decided by providers
 or in the VSS metadata?
 It only makes sense for consumers to request their preferred rate of updates when they are
@@ -47,15 +147,11 @@ What's needed:
 * Introduce a way for clients to tell databroker of their preferred rate of updates.
 * Introduce a way for databroker to tell providers of highest needed frequency of sensor
   data to which they can then adapt.
-
-Optionally needed:
-* Databroker could potentially downsample the rate of updates to exactly match the
-  preference of the consumer. If downsampling is to be done in databroker an open question is what strategy to use. Simple would be to just drop some signals. An alternative could be
-  to use a (moving) average.
-
+  [probably needs] open stream `databroker` -> `provider`
 
 Other considerations:
-Setting the desired rate of update would probably only make sense for sensors of type CONTINUOUS.
+
+Setting the desired rate of update would only make sense for sensors of type CONTINUOUS.
 Sensors of type ON_CHANGE would always provide updates when the value changes.
 It could also make sense to introduce a way to request a momentary value from a provider,
 which would be used if a consumer only requests a momentary value (and doesn't subscribe).
@@ -89,6 +185,7 @@ What's needed:
 
 Optional improvements:
 * Choose between providers based on needed quality / accuracy of sensor.
+  [needs] control plane, i.e. an open stream `databroker` -> `provider`
 * Consumers can get extended sensor data information.
 
 Optionally needed:
@@ -129,14 +226,15 @@ What's needed:
 * Introduce a way for providers to tell databroker of a signals time to live (TTL).
 * Introduce a way for databroker to track availability of providers (and which VSS signals
   they are providing).
+  [needs] an open stream `provider` -> `databroker` or `databroker` -> `provider`
 * Implement tracking of TTL in databroker to automatically set unavailable status to signals
   that have not been updated in time.
 
 
 Other considerations:
-Attributes probably doesn't need to have aliveness functionality. They would be
-unavailable if they have never been set, but since they don't represent a sensor, once
-set, it's value should probably continue to be valid indefinitely.
+Attributes probably don't need to have aliveness functionality. They would be
+unavailable if they have never been set, but since they shouldn't update at runtime,
+once set they should be valid indefinitely.
 
 
 # Exploring a design of a bidirectional streaming API
@@ -259,4 +357,84 @@ It also showcases that it's possible to wrap this GRPC interface in a simple lib
 
     provider.stop()
 
+```
+
+
+# Appendix
+
+### kuksa-val-server GRPC API
+```proto
+// The connecting service definition.
+service kuksa_grpc_if {
+  rpc get (GetRequest) returns (GetResponse) {}
+  rpc set (SetRequest) returns (SetResponse) {}
+  rpc subscribe (stream SubscribeRequest) returns (stream SubscribeResponse) {}
+  rpc authorize (AuthRequest) returns (AuthResponse) {}
+}
+
+message AuthRequest {
+  string token = 1;
+}
+
+message GetRequest {
+  RequestType type = 1;
+  repeated string path = 2;
+}
+
+message GetResponse {
+  repeated Value values = 1;
+  Status status = 2;
+}
+
+message SetRequest {
+  RequestType type = 1;
+  repeated Value values = 2;
+}
+
+message SetResponse {
+  Status status = 1;
+}
+
+message AuthResponse {
+  string connectionId = 1;
+  Status status = 2;
+}
+
+message SubscribeRequest {
+  RequestType type = 1;
+  string path = 2;
+  bool start = 3;
+}
+
+message SubscribeResponse {
+  Value values = 1;
+  Status status = 2;
+}
+
+message Value {
+  string path =  1;
+  oneof val {
+    uint32 valueUint32 = 2;
+    int32 valueInt32 = 3;
+    uint64 valueUint64 = 4;
+    int64 valueInt64 = 5;
+    bool valueBool = 6;
+    float valueFloat = 7;
+    double valueDouble = 8;
+    string valueString = 9;
+  }
+  google.protobuf.Timestamp timestamp=10; 
+}
+
+message Status {
+  uint32 statusCode = 1;
+  string statusDescription = 2;
+}
+
+enum RequestType {
+  UNKNOWN_TYPE = 0;
+  CURRENT_VALUE = 1;
+  TARGET_VALUE = 2;
+  METADATA = 3;
+};
 ```
