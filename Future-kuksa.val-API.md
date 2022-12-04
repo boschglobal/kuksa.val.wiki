@@ -74,12 +74,11 @@ We do not need to catch all use cases on day one. But of course there should be 
 
 The current design is mostly based on the protocol used by kuksa-val-server.
 
-The design considerations of the databroker API hasn't been documented in an appropriate way, which means that the things that can't be observed in the current implementation isn't available for considerations.
+The design considerations of the databroker API that can't be observed in the current implementation hasn't been taken into account. A major reason for this is that they (like `kuksa.val.v1`) haven't been properly documented.
 
 In order to ensure that the API we now introduce represents an improvement over current state of affairs, these should be taken into account as well.
 
-Furthermore, future extensions will in some cases depend on designing the API with these extensions in mind (i.e. it should be possible to extend in this way).
-
+The following is the start of an effort to try to document these design choices and considerations that where made. There are some that are already reflected in the current databroker implementation, but missing in `kuksa.val.v1`. And there are some that where put on hold until there was time to come up with a finished design or for time to implement them.
 
 ## Performance / runtime footprint
 Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
