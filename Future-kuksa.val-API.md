@@ -363,7 +363,147 @@ It also showcases that it's possible to wrap this GRPC interface in a simple lib
 
 # Appendix
 
-### kuksa-val-server GRPC API
+### Provider API (proto)
+```proto
+import "google/protobuf/timestamp.proto";
+import "sdv/databroker/v1/types.proto";
+
+service VAL {
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Set(SetRequest) returns (SetResponse);
+  rpc Subscribe(SubscribeRequest) returns (stream SubscribeResponse);
+
+  rpc Provide(stream ProviderRequest) returns (stream ProviderResponse);
+
+  rpc GetServerInfo(GetServerInfoRequest) returns (GetServerInfoResponse);
+}
+
+message ProviderRequest {
+  oneof provide {
+    // Tell the server we are providing a sensor
+    Sensor sensor = 1;
+
+    // Tell the server we are providing an actuator
+    Actuator actuator = 2;
+
+    // Set an attribute
+    Attribute attribute = 3;
+
+    // Actuator
+    // Provide sensor data.
+    SensorData sensor_data = 4;
+  }
+}
+
+message ProviderResponse {
+  oneof command {
+    // Actuator command - tell actuators to actuate
+    ActuateCommand actuator_command = 1;
+
+    // Sensor command - control the behaviour of a sensor
+    // i.e. "start providing data", "stop",
+    //      "use this update frequency" etc
+    SensorCommand sensor_command = 2;
+
+    // An error occurred
+    Error error = 3;
+  }
+}
+
+message Sensor {
+  string path  = 1;
+  string name  = 2;
+  bool enabled = 3;
+
+  // Specific for CONTINUOUS sensors
+  // optional int32 current_update_hz = 4;
+  // optional int32 min_update_hz     = 5;
+  // optional int32 max_update_hz     = 6;
+}
+
+message Actuator {
+  string path = 1;
+  // bool enabled        = 3;
+}
+
+message Attribute {
+  string path = 1;
+  Value value = 2;
+}
+
+message SensorData {
+  // Each `Reading` has a timestamp but can contain values for multiple paths
+  // Readings are `repeated` to allow batching.
+  repeated Reading readings = 10;
+}
+
+message ActuateCommand {
+  // Timestamp
+  google.protobuf.Timestamp timestamp = 1;
+
+  // Targets
+  // path, value
+  map<string, Value> values = 2;
+}
+
+message SensorCommand {
+  bool enable             = 1;
+  int32 desired_update_hz = 2;
+}
+
+message Value {
+  oneof value {
+    string string_value      = 11;
+    bool bool_value          = 12;
+    sint32 int32_value       = 13;
+    sint64 int64_value       = 14;
+    uint32 uint32_value      = 15;
+    uint64 uint64_value      = 16;
+    float float_value        = 17;
+    double double_value      = 18;
+    StringArray string_array = 21;
+    BoolArray bool_array     = 22;
+    Int32Array int32_array   = 23;
+    Int64Array int64_array   = 24;
+    Uint32Array uint32_array = 25;
+    Uint64Array uint64_array = 26;
+    FloatArray float_array   = 27;
+    DoubleArray double_array = 28;
+  }
+}
+
+message Reading {
+  // Timestamp
+  google.protobuf.Timestamp timestamp = 1;
+
+  // Values
+  map<string, Value> values = 2;
+}
+
+message Error {
+  string path          = 1;
+  ErrorType error_type = 2;
+}
+
+enum ErrorType {
+  ERROR_TYPE_UNSPECIFIED     = 0;
+  ERROR_TYPE_ENTRY_NOT_FOUND = 1;
+  ERROR_TYPE_INVALID_TYPE    = 2;
+  ERROR_TYPE_OUT_OF_BOUNDS   = 4;
+  ERROR_TYPE_ACCESS_DENIED   = 5;
+}
+
+enum SensorError {
+  SENSOR_ERROR_UNSPECIFIED   = 0;
+  SENSOR_ERROR_INVALID_VALUE = 1;
+  SENSOR_ERROR_NOT_AVAILABLE = 2;
+}
+
+// ...
+
+```
+
+### (old) kuksa-val-server GRPC API
 ```proto
 // The connecting service definition.
 service kuksa_grpc_if {
