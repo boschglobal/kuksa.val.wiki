@@ -236,7 +236,9 @@ unavailable if they have never been set, but since they shouldn't update at runt
 once set they should be valid indefinitely.
 
 
-# Exploring a design of a bidirectional streaming API
+# Example of a Provider&trade; method / API
+
+## Exploring a design of a bidirectional streaming API
 
 This represent one way to design an interface that would enable most of the improvements
 listed above and provide a clear path forward for introducing more.
