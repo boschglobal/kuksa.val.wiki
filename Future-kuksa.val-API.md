@@ -16,7 +16,7 @@ SDV databroker has been merged into the KUKSA.val project. Because of this, ther
 
   This is implemented databroker.
 
-  It is a gRPC API / protocol that isn't based on a standard, but instead tries to follow the semantics of VSS by providing a user facing API that allows users to get, set and subscribe to signals as described by the VSS model. Subscribing is done using a streaming interface where the users provides a SQL based query to select signals and provide optional conditions for when to receive notifications.
+  It is a gRPC API / protocol that isn't based on a standard but instead tries to follow the semantics of VSS by providing a user facing API that allows users to get, set and subscribe to signals as described by the VSS model. Subscriptions are using a streaming RPC where user provide a SQL based query to select which signals to subscribe to and optionally apply conditions for when to receive notifications.
 
   It uses separate methods for setting "current values" of signals, and providers can choose to either stream these or update them using unary calls.
 
