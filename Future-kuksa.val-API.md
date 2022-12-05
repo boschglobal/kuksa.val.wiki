@@ -57,32 +57,40 @@ Excerpts from the discussion:
 > * Did not differentiate between "Single Set/Get" and "Batch Set/Get", I think the functions now cover everything, and we can always do the "single without needing to create a list" sugar-coating in the SDK
 > * Moved the status (as in "server status", i.e. acces denied, path not found etc. out of the (VSS) values, because it is a different thing. Still retained the ability to give individual feedback to set/get paths
 
-Here are a few snippets from the Teams discussion that took place in parallell.
-> [8/23 2:41 PM] <br>
-We do not need to catch all use cases on day one. But of course there should be a natural way to extend. Currently "in reality" the biggest issue we face databroker side is, that we can not "set" actuators, and even the simplest "set a bool" thing needs a weird one-of "servive". At least that us my feeling talking to people
->
->But in the midterm I'd really like to operate the Wipers and Seat using VSS/databroker + some "reverse fedder" alone. Of course SDV will need "services", for complex things, but everything I saw in hackathons and PoCs these days is so primitive, a databroker/VSS only way would really be nice
-
---
-
-> 8/23 2:44 PM<br>
-> Yeah, I didn't really understand the thought process behind that.
-> 
-> I explicitly had Get Set Subscribe in the original databroker prototype, and a the separate Feeder interface for the feeder side. But the Set was removed and replaced with "custom services" for everything that needed to be set.
 
 ## Design considerations
 
 The current design is mostly based on the protocol used by kuksa-val-server.
 
-The design considerations of the databroker API that can't be observed in the current implementation hasn't been taken into account. A major reason for this is that they (like `kuksa.val.v1`) haven't been properly documented.
+The "hidden" design considerations in the databroker API, i.e. what can't be observed in the current implementation, hasn't really been taken into account.
+
+A major reason for this is that they haven't been properly documented (a bit like we're doing with `kuksa.val.v1` currently).
+
+The following is the start of an effort to try to document these design considerations and choices that _where_ made. There are some that are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. And there are some that where put on hold until there was a need for them.
 
 In order to ensure that the API we now introduce represents an improvement over current state of affairs, these should be taken into account as well.
 
-The following is the start of an effort to try to document these design choices and considerations that where made. There are some that are already reflected in the current databroker implementation, but missing in `kuksa.val.v1`. And there are some that where put on hold until there was time to come up with a finished design or for time to implement them.
 
-### Returning a result when setting actuators
+### VSS signals - Users vs providers
 
-TBD
+The Vehicle Signals Specification (VSS) and Vehicle Information Service Specification (VISS) describes the standardized signals available (or not) in a vehicle. They both also describe how users can interact with these signals.
+
+* They can read and subscribe to [actuators, sensors](https://covesa.github.io/vehicle_signal_specification/rule_set/data_entry/actuatorssensor_actuator/) and [attributes](https://covesa.github.io/vehicle_signal_specification/rule_set/data_entry/attributes/).
+* They can set [actuators](https://covesa.github.io/vehicle_signal_specification/rule_set/data_entry/sensor_actuator/).) (and only actuators).
+  For VISSv2 specifically, see ([read](https://w3c.github.io/automotive/spec/VISSv2_Core.html#read), [subscribe](https://w3c.github.io/automotive/spec/VISSv2_Core.html#subscribe)), [update](https://w3c.github.io/automotive/spec/VISSv2_Core.html#update))).
+
+VSS and VISS does _not_ specify how signals are provided _into_ the VSS server / model.
+
+When designing the databroker API, the method kuksa.val uses for providing signals was investigated.
+
+In summary, kuksa-val-server takes the approach of trying to shoehorn the need of signal providers into the existing VISSv2 protocol. This is problematic for several reasons:
+
+* By reusing, **but changing the meaning** of the terminology used in VSS, it's a recipe for confusion.
+* By deviating from the standard in _this particular_ way, a standards compliant VISSv2 client wouldn't even work with it.
+* It makes it harder to actually provide a standards compliant VISSv2 in the future .
+* By using the same methods for both signal providers _and_ users of signals it's impossible to cater to their different use cases / requirements.
+
+With this in mind, databroker chose to make a clear distinction between signal providers and signal users. It doesn't need to be done by splitting the interface into two separate services, as is currently done in databroker..
 
 ### Performance / runtime footprint
 Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
@@ -240,6 +248,11 @@ unavailable if they have never been set, but since they shouldn't update at runt
 once set they should be valid indefinitely.
 
 
+### Returning a result when setting actuators
+
+TBD
+
+
 # Example of a Provider&trade; method / API
 
 ## Exploring a design of a bidirectional streaming API
@@ -367,7 +380,7 @@ It also showcases that it's possible to wrap this GRPC interface in a simple lib
 
 # Appendix
 
-### Provider API (full proto)
+### Provider API (expanded proto)
 
 ```proto
 import "google/protobuf/timestamp.proto";
@@ -580,3 +593,4 @@ enum RequestType {
   METADATA = 3;
 };
 ```
+
