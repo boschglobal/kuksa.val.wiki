@@ -79,13 +79,15 @@ The Vehicle Signals Specification (VSS) and Vehicle Information Service Specific
 
 VSS and VISS does _not_ specify how signals are provided _into_ the VSS server / model.
 
-This can be represented as two different aspects of interacting with the vehicle signals.
+These two aspects of interacting with the signals can thus be divided into:
 * **Provider**<br>
   _A provider is providing a signal (sensor, attribute or actuator) to the VSS tree._<br>
   _A provider can also use signals as any other user._
 
 * **User**<br>
   _A user (or client) is using the signals in the VSS tree (without providing any of them itself)._
+
+where the VSS and VISS* specifications only deal with the **User** part.
 
 When designing the databroker API, the method kuksa.val uses for providing signals was investigated. In short, kuksa-val-server takes the approach of trying to shoehorn the need of signal providers into the existing VISSv2 protocol. This is problematic for several reasons:
 
