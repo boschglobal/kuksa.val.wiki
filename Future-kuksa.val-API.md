@@ -21,8 +21,11 @@ SDV databroker has been merged into the KUKSA.val project. Because of this, ther
   It uses separate methods for setting "current values" of signals, and providers can choose to either stream these or update them using unary calls.
 
 In addition to this, there is a unused gRPC service implemented by kuksa-val-server.
-* ~**`kuksa_grpc_if`** gRPC API / protocol~ (not used) <br>
-  This API / protocol resembles the KUKSA.val Protocol described above.
+* ~**`kuksa_grpc_if`** gRPC API / protocol~ <br>
+
+  This is implemented in kuksa-val-server.
+
+  It is a gRPC API / protocol that resembles the KUKSA.val Protocol described above. It's not used actively by any downstream users (?).
 
 # New API
 
