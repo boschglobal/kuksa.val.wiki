@@ -64,14 +64,14 @@ Excerpts from the discussion:
 
 Since the current design is mostly based on the protocol used by kuksa-val-server, it is following the same principals. The design considerations and design choices of the databroker API have not been fully evaluated or taken into account (at least not observably). This can be partly explained by the lack of documentation pertaining to the design of the databroker API, i.e. what cannot be observed in it's current state of implementation cannot be evaluated by all involved.
 
-The document is the start of an effort to change that as well as to document the design considerations of the new API. Some of the design considerations / choices are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. Others are reflected in the new API but not in databroker.
+This document is the start of an effort to change that as well as to document the design considerations of the new API. Some of the design considerations / choices are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. Others are reflected in the new API but not in databroker.
 
 In order to ensure that the new API represents an improvement over current state of affairs, these should be taken into account as well.
 
 
 ### VSS signals - Users vs providers
 
-The Vehicle Signals Specification (VSS) and Vehicle Information Service Specification (VISS) describes the standardized signals available (or not) in a vehicle. They both also describe how users can interact with these signals.
+The Vehicle Signals Specification (VSS) and Vehicle Information Service Specification (VISS) describes the standardized signals available (or not) in a vehicle. Both standards also describe how users interact with these signals.
 
 * They can read and subscribe to [actuators, sensors](https://covesa.github.io/vehicle_signal_specification/rule_set/data_entry/actuatorssensor_actuator/) and [attributes](https://covesa.github.io/vehicle_signal_specification/rule_set/data_entry/attributes/).
 * They can set [actuators](https://covesa.github.io/vehicle_signal_specification/rule_set/data_entry/sensor_actuator/).) (and only actuators).
