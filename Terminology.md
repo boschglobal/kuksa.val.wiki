@@ -43,11 +43,11 @@ Excerpts from chat (5th December):
 > If we get the terminology right, a lot of things will naturally just fall into place. And I think using "providers" or "signal providers" in terms of the VSS model and kuksa.val is one of those cases.
 >
 > Using terminology like:
-> * **Provider**
+> * **Provider**<br>
 >   _A provider is providing a signal (sensor, attribute or actuator) to the VSS tree._<br>
 >   _A provider can also use signals as any other user._
 >
-> * **User**
+> * **User**<br>
 >   _A user (or client) is using the signals in the VSS tree (without providing any of them itself)._
 >
 > instead of, for example:
