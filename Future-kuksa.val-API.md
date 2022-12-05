@@ -92,7 +92,7 @@ where the VSS and VISS* specifications only specify the **User** part.
 When designing the databroker API, the method kuksa.val uses for providing signals was investigated. In short, kuksa-val-server takes the approach of trying to shoehorn the need of signal providers into the existing VISSv2 protocol. This is problematic for several reasons:
 
 * By reusing, **but changing the meaning** of the terminology used in VSS, there is a constant dissonance between the terms used. This is a recipe for confusion.
-* By deviating from the standard in _this particular way_, a standards compliant VISSv2 client cannot use the service (except for reading).
+* By deviating from the standard in _this particular way_, a standards compliant VISSv2 client cannot use it in any meaningful way.
 * It makes it harder to actually provide a standards compliant VISSv2 in the future .
 * By using the same methods for both signal providers _and_ users of signals it's harder (or impossible) to customize them for their different requirements.
 
