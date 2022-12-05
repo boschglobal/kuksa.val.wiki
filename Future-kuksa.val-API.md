@@ -87,7 +87,7 @@ These two aspects of interacting with the signals can thus be divided into:
 * **User**<br>
   _A user (or client) is using the signals in the VSS tree (without providing any of them itself)._
 
-where the VSS and VISS* specifications only deal with the **User** part.
+where the VSS and VISS* specifications only specify the **User** part.
 
 When designing the databroker API, the method kuksa.val uses for providing signals was investigated. In short, kuksa-val-server takes the approach of trying to shoehorn the need of signal providers into the existing VISSv2 protocol. This is problematic for several reasons:
 
