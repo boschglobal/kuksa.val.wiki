@@ -40,7 +40,7 @@ The specific design goals of the API have not been clearly described as far as I
 
 ## Design considerations
 
-Here's the issue [#308](https://github.com/eclipse/kuksa.val/issues/308) for the new API and the linked [PR #320](https://github.com/eclipse/kuksa.val/pull/320) where (some) of the design discussions took place.
+Here's the [issue](https://github.com/eclipse/kuksa.val/issues/308) for the new API and the linked [PR #320](https://github.com/eclipse/kuksa.val/pull/320) where (some) of the design discussions took place.
 
 Excerpts from the discussion:
 
