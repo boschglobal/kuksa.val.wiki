@@ -144,13 +144,12 @@ information as part of the VSS metadata, so that it doesn't vary between vehicle
 
 Users of (continuous) sensor data can have different preferences with regard to how often
 they would like to receive updates. E.g. Vehicle.Speed is updated 100 times per second, but
-a consumer would only need it 1 time per second. This would introduce uneccessary processing
-requirements on the consumer. If this was the only consumer, it would also represent
-unnecessary load on the system to constantly send high frequency sensor data when no one
-actually needs it.
+a consumer would only need it 1 time per second. This would introduce unnecessary processing
+requirements on the consumer (and provider).
 
 Currently there is no way for databroker to know how often a provider should provide updates.
-There is also no way for clients to instruct databroker of what rate they want. Sensor data is just sent at the rate it is received and providers are just sending sensor data at the rate
+There is also no way for clients to instruct databroker of what rate they want.
+Sensor data is just sent at the rate it is received and providers are just sending sensor data at the rate
 they themselves decide.
 
 If a consumer can communicate this wish, there are several options for improvement.
