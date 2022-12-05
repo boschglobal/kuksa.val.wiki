@@ -35,7 +35,9 @@ The specific design goals of the API have not been clearly described as far as I
 >
 > **Why**: Integrating some things we learned from the past years and take VSS developments into account. Enabling more of the existing KUKSA.val infrastructure to work with databroker
 
-and here's the relevant [issue #308](https://github.com/eclipse/kuksa.val/issues/308) and [PR #320](https://github.com/eclipse/kuksa.val/pull/320) where (some) of the design discussions took place.
+## Design considerations
+
+Here's the issue [#308](https://github.com/eclipse/kuksa.val/issues/308) for the new API and the linked [PR #320](https://github.com/eclipse/kuksa.val/pull/320) where (some) of the design discussions took place.
 
 Excerpts from the discussion:
 
@@ -57,18 +59,11 @@ Excerpts from the discussion:
 > * Did not differentiate between "Single Set/Get" and "Batch Set/Get", I think the functions now cover everything, and we can always do the "single without needing to create a list" sugar-coating in the SDK
 > * Moved the status (as in "server status", i.e. acces denied, path not found etc. out of the (VSS) values, because it is a different thing. Still retained the ability to give individual feedback to set/get paths
 
+Since the current design is mostly based on the protocol used by kuksa-val-server, it is following the same principals. The design considerations and design choices of the databroker API have not been fully evaluated or taken into account (at least not observably). This can be partly explained by the lack of documentation pertaining to the design of the databroker API, i.e. what cannot be observed in it's current state of implementation cannot be evaluated by all involved.
 
-## Design considerations
+The document is the start of an effort to change that as well as to document the design considerations of the new API. Some of the design considerations / choices are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. Others are reflected in the new API but not in databroker.
 
-The current design is mostly based on the protocol used by kuksa-val-server.
-
-The "hidden" design considerations in the databroker API, i.e. what can't be observed in the current implementation, hasn't really been taken into account.
-
-A major reason for this is that they haven't been properly documented (a bit like we're doing with `kuksa.val.v1` currently).
-
-The following is the start of an effort to try to document these design considerations and choices that _where_ made. There are some that are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. And there are some that where put on hold until there was a need for them.
-
-In order to ensure that the API we now introduce represents an improvement over current state of affairs, these should be taken into account as well.
+In order to ensure that the new API represents an improvement over current state of affairs, these should be taken into account as well.
 
 
 ### VSS signals - Users vs providers
@@ -81,16 +76,22 @@ The Vehicle Signals Specification (VSS) and Vehicle Information Service Specific
 
 VSS and VISS does _not_ specify how signals are provided _into_ the VSS server / model.
 
-When designing the databroker API, the method kuksa.val uses for providing signals was investigated.
+This can be represented as two different aspects of interacting with the vehicle signals.
+* **Provider**<br>
+  _A provider is providing a signal (sensor, attribute or actuator) to the VSS tree._<br>
+  _A provider can also use signals as any other user._
 
-In summary, kuksa-val-server takes the approach of trying to shoehorn the need of signal providers into the existing VISSv2 protocol. This is problematic for several reasons:
+* **User**<br>
+  _A user (or client) is using the signals in the VSS tree (without providing any of them itself)._
 
-* By reusing, **but changing the meaning** of the terminology used in VSS, it's a recipe for confusion.
-* By deviating from the standard in _this particular_ way, a standards compliant VISSv2 client wouldn't even work with it.
+When designing the databroker API, the method kuksa.val uses for providing signals was investigated. In short, kuksa-val-server takes the approach of trying to shoehorn the need of signal providers into the existing VISSv2 protocol. This is problematic for several reasons:
+
+* By reusing, **but changing the meaning** of the terminology used in VSS, there is a constant dissonance between the terms used. This is a recipe for confusion.
+* By deviating from the standard in _this particular way_, a standards compliant VISSv2 client cannot use the service (except for reading).
 * It makes it harder to actually provide a standards compliant VISSv2 in the future .
-* By using the same methods for both signal providers _and_ users of signals it's impossible to cater to their different use cases / requirements.
+* By using the same methods for both signal providers _and_ users of signals it's harder (or impossible) to customize them for their different requirements.
 
-With this in mind, databroker chose to make a clear distinction between signal providers and signal users. It doesn't need to be done by splitting the interface into two separate services, as is currently done in databroker..
+With this in mind, databroker chose to make a clear distinction between signal providers and signal users. It doesn't use this terminology though. It does this by splitting the interface into two separate services, which are customized for their different requirements / use cases. It doesn't need to be implemented in this way in order to achieve the same design goal, though.
 
 ### Performance / runtime footprint
 Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
