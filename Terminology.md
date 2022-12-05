@@ -5,6 +5,7 @@ Excerpts from chat (5th December):
 > Let's start with the term feeder. The directionality of the word immediately becomes an issue when trying to apply it to the things we want to have names for in our software.
 >
 > **Feeder**
+>
 > It's feeding something.
 >
 > To give a common example, you can feed a child or you can feed an animal. If it's your job, then you are an animal feeder. In our case, the feeders are only ever feeding kuksa-val-server or databroker, i.e. they are kuksa.val feeders. So far so good.
@@ -16,6 +17,7 @@ Excerpts from chat (5th December):
 > So let's compare it to a provider.
 >
 > **Provider**
+>
 > It's providing something.
 >
 > It can provide us with
