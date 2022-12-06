@@ -176,13 +176,14 @@ It's not a huge issue (in practice) if users avoid using `kuksa_client.KuksaClie
 | kuksa.grpc   <sup>(2)</sup> | async |   ~  2 500 / s |
 | kuksa.val.v1 <sup>(3)</sup> | async |   ~  6 500 / s |
 | kuksa.val.v1 <sup>(3)</sup> | sync  |   ~  9 000 / s |
-| databroker   <sup>(3)</sup> | sync  |   ~ 26 000 / s |
+| databroker   <sup>(4)</sup> | sync  |   ~ 26 000 / s |
 
 <sup>1</sup> kuksa_client is using `kuksa_client.KuksaClientThread()`
 
 <sup>2</sup> kuksa.grpc is using `kuksa_client.grpc` without the legacy `kuksa_client.KuksaClientThread()` wrapping it
 
-<sup>3</sup> uses the generated python grpc lib directly
+<sup>3</sup> uses the generated `val_pb2*.py` python lib directly
+<sup>4</sup> uses the generated `collector_pb2*.py` python lib directly
 
 
 Improvements:
