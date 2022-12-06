@@ -51,7 +51,6 @@ Excerpts from the discussion:
 >
 >* We still need to think how/if at all we want to unify some of the metadata things. kuksa.databroker and kuksa.val-server differ a little bit here: val-server can do "everything"; but basically because it does not care at all, it just gives you verbatim JSON snippets of the underlying VSS model. databroker gives out structured data, but that of course then is limited to the field it supports directly. One important thing, that probably apps/feeders might want to know is at least querying the datatype of an entry. Also the "registering" of datapoints is almost but not quite entirely unlike the updateMetadata/tree in val-server and again, teaching the server new entries during runtime is a valid thing
 
-
 > Some rationale for decisions/changes
 > 
 > * in the end decided to not use fieldmasks, for two reasons
@@ -68,13 +67,6 @@ Since the current design is mostly based on the protocol used by kuksa-val-serve
 This document is the start of an effort to change that as well as to document the design considerations of the new API. Some of the design considerations / choices are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. Others are reflected in the new API but not in databroker.
 
 In order to ensure that the new API represents an improvement over current state of affairs, these should be taken into account as well.
-
-## Missing features from `sdv.databroker.v1` in `kuksa.val.v1`
-Sort list: What features would be lost if removing sdv.databroker.v1 today
- * registration of new datapoints
- * SQL queries
- * No streaming set
-
 
 
 ### VSS signals - Users vs providers
@@ -105,6 +97,71 @@ When designing the databroker API, the method kuksa.val uses for providing signa
 * By using the same methods for both signal providers _and_ users of signals it's harder (or impossible) to customize them for their different requirements.
 
 With this in mind, databroker chose to make a clear distinction between signal providers and signal users. It doesn't use this terminology though. It does this by splitting the interface into two separate services, which are customized for their different requirements / use cases. It doesn't need to be implemented in this way in order to achieve the same design goal, though.
+
+### Enabling an "easy to use" user side API
+
+So a simple example of what user facing APIs could be designed if there is a user API + provider API.
+
+Use case:
+
+The user wants to lock a door and know when it's done / whether it worked.
+
+**The kuksa.val.v1 or "key-value store" way.**
+
+Something conceptually like this:
+1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
+2. User calls subscribe(Vehicle.Door.Locked, field=VALUE)
+3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
+4. User is notified when VALUE turns to true, and concludes that the door has now been locked.
+
+But what happens if another user calls set(..., false) i.e. tries to open the door before the actuator change has taken place?
+
+_(a bit convoluted for a quick actuator like this, but applies to slower moving things)_
+
+This can be solved by subscribing to both VALUE and TARGET_VALUE.
+
+1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
+2. User calls subscribe(Vehicle.Door.Locked, fields=[VALUE, TARGET_VALUE])
+3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
+4. User is notified when VALUE turns true, and concludes that the door has now been locked, or the user is notified when TARGET_VALUE turns false, and knows that the operation was cancelled.
+
+But what happens if the door fails to lock, e.g. the door is not close or the actuator is broken?
+* What should the user subscribe to for this information?
+* And how long should it wait before concluding that it failed?
+* And what happens if there is no provider of this actuator?
+
+**The user API + provider API way.**
+
+So what could this look like if we instead had an "easy to use" user API + a provider API and the server in between.
+
+Something like this:
+1. User calls set(Vehicle.Door.Locked, true)
+2. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
+3. The provider receives it and starts actuating and provides VALUE back to the server when it changes.
+4. The provider sends "actuator target reached" back to the server.
+5. The server sends a (success) response back to the client.
+
+Or in case of failure:
+
+User calls set(Vehicle.Door.Locked, true)
+1. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
+2. The provider receives it and starts actuating but notice that it fails, or that it's not allowed at the moment.
+3. The provider sends "actuator failed" or something back.
+4. The server sends a response "actuator failed" back to the client.
+
+Or if there are no providers.
+1. User calls set(Vehicle.Door.Locked, true).
+2. The server knows that there are no providers, providing that signal.
+3. The server sends a response "actuator failed" or "not available" back to the client
+
+This, I believe, represent an easier to use API for the user.
+
+**Note**
+Doing it like this puts the requirement to know the details of the actuator on the actuator provider.
+
+The actuator provider is better suited to know of reasonable timeouts etc in comparison to the users of signals (or the server). The user doesn't need to know how long to wait for something or to which error to subscribe. The server would only have to handle the presence detection which is a generic feature that doesn't require knowledge of sensor specifics.
+
+
 
 ### Performance / runtime footprint
 Providers, especially of sensor data, are often setting values in rapid succession over long periods of time. Using unary GRPC calls for `Set` operations, is less efficient in terms of throughput when compared to GRPC streams. It's also more CPU intensive.
@@ -261,69 +318,12 @@ unavailable if they have never been set, but since they shouldn't update at runt
 once set they should be valid indefinitely.
 
 
-### Returning a result when setting actuators
-
-So a simple example of what user facing APIs could be designed if there is a user API + provider API.
-
-Use case:
-
-The user wants to lock a door and know when it's done / whether it worked.
-
-**The kuksa.val.v1 or "key-value store" way.**
-
-Something conceptually like this:
-1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
-2. User calls subscribe(Vehicle.Door.Locked, field=VALUE)
-3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
-4. User is notified when VALUE turns to true, and concludes that the door has now been locked.
-
-But what happens if another user calls set(..., false) i.e. tries to open the door before the actuator change has taken place?
-
-_(a bit convoluted for a quick actuator like this, but applies to slower moving things)_
-
-This can be solved by subscribing to both VALUE and TARGET_VALUE.
-
-1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
-2. User calls subscribe(Vehicle.Door.Locked, fields=[VALUE, TARGET_VALUE])
-3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
-4. User is notified when VALUE turns true, and concludes that the door has now been locked, or the user is notified when TARGET_VALUE turns false, and knows that the operation was cancelled.
-
-But what happens if the door fails to lock, e.g. the door is not close or the actuator is broken?
-* What should the user subscribe to for this information?
-* And how long should it wait before concluding that it failed?
-* And what happens if there is no provider of this actuator?
-
-**The user API + provider API way.**
-
-So what could this look like if we instead had an "easy to use" user API + a provider API and the server in between.
-
-Something like this:
-1. User calls set(Vehicle.Door.Locked, true)
-2. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
-3. The provider receives it and starts actuating and provides VALUE back to the server when it changes.
-4. The provider sends "actuator target reached" back to the server.
-5. The server sends a (success) response back to the client.
-
-Or in case of failure:
-
-User calls set(Vehicle.Door.Locked, true)
-1. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
-2. The provider receives it and starts actuating but notice that it fails, or that it's not allowed at the moment.
-3. The provider sends "actuator failed" or something back.
-4. The server sends a response "actuator failed" back to the client.
-
-Or if there are no providers.
-1. User calls set(Vehicle.Door.Locked, true).
-2. The server knows that there are no providers, providing that signal.
-3. The server sends a response "actuator failed" or "not available" back to the client
-
-This, I believe, represent an easier to use API for the user.
-
-**Note**
-Doing it like this puts the requirement to know the details of the actuator on the actuator provider.
-
-The actuator provider is better suited to know of reasonable timeouts etc in comparison to the users of signals (or the server). The user doesn't need to know how long to wait for something or to which error to subscribe. The server would only have to handle the presence detection which is a generic feature that doesn't require knowledge of sensor specifics.
-
+## Missing features from `sdv.databroker.v1` in `kuksa.val.v1`
+Sort list: What features would be lost if removing sdv.databroker.v1 today
+ * Registration of new datapoints
+ * SQL queries
+ * Streaming updates (i.e. worse performance)
+ * Connectivity check (no streaming interface)
 
 # Example of a Provider&trade; method / API
 
