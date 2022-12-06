@@ -325,7 +325,7 @@ Sort list: What features would be lost if removing sdv.databroker.v1 today
  * Streaming updates (i.e. worse performance)
  * Connectivity check (no streaming interface)
 
-# Example of a Provider&trade; method / API
+# Example of a Provider&trade; API / method
 
 ## Exploring a design of a bidirectional streaming API
 
