@@ -263,7 +263,61 @@ once set they should be valid indefinitely.
 
 ### Returning a result when setting actuators
 
-TBD
+So a simple example of what user facing APIs could be designed if there is a user API + provider API.
+
+Use case:
+
+The user wants to lock a door and know when it's done / whether it worked.
+
+**The kuksa.val.v1 or "key-value store" way.**
+
+Something conceptually like this:
+1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
+2. User calls subscribe(Vehicle.Door.Locked, field=VALUE)
+3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
+4. User is notified when VALUE turns to true, and concludes that the door has now been locked.
+
+But what happens if another user calls set(..., false) i.e. tries to open the door before the actuator change has taken place?
+
+_(a bit convoluted for a quick actuator like this, but applies to slower moving things)_
+
+This can be solved by subscribing to both VALUE and TARGET_VALUE.
+
+1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
+2. User calls subscribe(Vehicle.Door.Locked, fields=[VALUE, TARGET_VALUE])
+3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
+4. User is notified when VALUE turns true, and concludes that the door has now been locked, or the user is notified when TARGET_VALUE turns false, and knows that the operation was cancelled.
+
+But what happens if the door fails to lock, e.g. the door is not close or the actuator is broken?
+* What should the user subscribe to for this information?
+* And how long should it wait before concluding that it failed?
+* And what happens if there is no provider of this actuator?
+
+**The user API + provider API way.**
+
+So what could this look like if we instead had an "easy to use" user API + a provider API and the server in between.
+
+Something like this:
+1. User calls set(Vehicle.Door.Locked, true)
+2. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
+3. The provider receives it and starts actuating and provides VALUE back to the server when it changes.
+4. The provider sends "actuator target reached" back to the server.
+5. The server sends a (success) response back to the client.
+
+Or in case of failure:
+
+User calls set(Vehicle.Door.Locked, true)
+1. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
+2. The provider receives it and starts actuating but notice that it fails, or that it's not allowed at the moment.
+3. The provider sends "actuator failed" or something back.
+4. The server sends a response "actuator failed" back to the client.
+
+Or if there are no providers.
+1. User calls set(Vehicle.Door.Locked, true).
+2. The server knows that there are no providers, providing that signal.
+3. The server sends a response "actuator failed" or "not available" back to the client
+
+This, I believe, represent an easier to use API for the user. Note also, that this puts the requirement to know the details of the actuator on the *actuator provider*, instead of the user or the server (except for presence detection done by the server).
 
 
 # Example of a Provider&trade; method / API
