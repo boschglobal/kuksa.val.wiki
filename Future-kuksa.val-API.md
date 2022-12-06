@@ -27,6 +27,7 @@ In addition to this, there is a unused gRPC service implemented by kuksa-val-ser
 
   It is a gRPC API / protocol that resembles the KUKSA.val Protocol described above. It's not used actively by any downstream users (?).
 
+
 # New API
 
 ## Design of `kuksa.val.v1`
@@ -67,6 +68,13 @@ Since the current design is mostly based on the protocol used by kuksa-val-serve
 This document is the start of an effort to change that as well as to document the design considerations of the new API. Some of the design considerations / choices are already reflected in the current databroker API & implementation, but missing in `kuksa.val.v1`. Others are reflected in the new API but not in databroker.
 
 In order to ensure that the new API represents an improvement over current state of affairs, these should be taken into account as well.
+
+## Missing features from `sdv.databroker.v1` in `kuksa.val.v1`
+Sort list: What features would be lost if removing sdv.databroker.v1 today
+ * registration of new datapoints
+ * SQL queries
+ * No streaming set
+
 
 
 ### VSS signals - Users vs providers
