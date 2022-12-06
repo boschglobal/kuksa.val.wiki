@@ -183,6 +183,7 @@ It's not a huge issue (in practice) if users avoid using `kuksa_client.KuksaClie
 <sup>2</sup> kuksa.grpc is using `kuksa_client.grpc` without the legacy `kuksa_client.KuksaClientThread()` wrapping it
 
 <sup>3</sup> uses the generated `val_pb2*.py` python lib directly
+
 <sup>4</sup> uses the generated `collector_pb2*.py` python lib directly
 
 
