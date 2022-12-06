@@ -98,7 +98,7 @@ With this in mind, databroker chose to make a clear distinction between signal p
 
 ### Enable "easy to use" user facing API
 
-This is meant to illustrate what type of user APIs that can be created depending on how the provider API looks like (assuming we have one).
+This is meant to illustrate what type of user APIs that can be created depending on what the provider API looks like (assuming we have one).
 
 Use case:
 
@@ -107,8 +107,8 @@ The user wants to lock a door and know when it's done / whether it worked.
 **The kuksa.val.v1 or "key-value store" way.**
 
 Something conceptually like this:
-1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
-2. User calls subscribe(Vehicle.Door.Locked, field=VALUE)
+1. User calls `set(Vehicle.Door.Locked, field=TARGET_VALUE, true)`
+2. User calls `subscribe(Vehicle.Door.Locked, field=VALUE)`
 3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
 4. User is notified when VALUE turns to true, and concludes that the door has now been locked.
 
@@ -118,8 +118,8 @@ _(a bit convoluted for a quick actuator like this, but applies to slower moving 
 
 This can be solved by subscribing to both VALUE and TARGET_VALUE.
 
-1. User calls set(Vehicle.Door.Locked, field=TARGET_VALUE, true)
-2. User calls subscribe(Vehicle.Door.Locked, fields=[VALUE, TARGET_VALUE])
+1. User calls `set(Vehicle.Door.Locked, field=TARGET_VALUE, true)`
+2. User calls `subscribe(Vehicle.Door.Locked, fields=[VALUE, TARGET_VALUE])`
 3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
 4. User is notified when VALUE turns true, and concludes that the door has now been locked, or the user is notified when TARGET_VALUE turns false, and knows that the operation was cancelled.
 
@@ -133,7 +133,7 @@ But what happens if the door fails to lock, e.g. the door is not close or the ac
 So what could this look like if we instead had an "easy to use" user API + a provider API and the server in between.
 
 Something like this:
-1. User calls set(Vehicle.Door.Locked, true)
+1. User calls `set(Vehicle.Door.Locked, true)`
 2. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
 3. The provider receives it and starts actuating and provides VALUE back to the server when it changes.
 4. The provider sends "actuator target reached" back to the server.
@@ -141,18 +141,18 @@ Something like this:
 
 Or in case of failure:
 
-User calls set(Vehicle.Door.Locked, true)
+User calls `set(Vehicle.Door.Locked, true)`
 1. Server receives the request and sends an ACTUATOR_TARGET value to the provider of this signal.
 2. The provider receives it and starts actuating but notice that it fails, or that it's not allowed at the moment.
 3. The provider sends "actuator failed" or something back.
 4. The server sends a response "actuator failed" back to the client.
 
 Or if there are no providers.
-1. User calls set(Vehicle.Door.Locked, true).
+1. User calls `set(Vehicle.Door.Locked, true)`.
 2. The server knows that there are no providers, providing that signal.
 3. The server sends a response "actuator failed" or "not available" back to the client
 
-This, I believe, represent an easier to use API for the user.
+This latter approach would seem to represent an easier to use API for the user/library.
 
 **Note**
 Doing it like this puts the requirement to know the details of the actuator on the actuator provider.
@@ -172,17 +172,17 @@ It's not a huge issue (in practice) if users avoid using `kuksa_client.KuksaClie
 
 | Set only                    | type  |    throughput  |
 |-----------------------------|-------|---------------:|
-| kuksa_client (<sup>1</sup>) |       |   ~     80 / s |
-| kuksa.grpc   (<sup>2</sup>) | async |   ~  2 500 / s |
-| kuksa.val.v1 (<sup>3</sup>) | async |   ~  6 500 / s |
-| kuksa.val.v1 (<sup>3</sup>) | sync  |   ~  9 000 / s |
-| databroker   (<sup>3</sup>) | sync  |   ~ 26 000 / s |
+| kuksa_client <sup>(1)</sup> |       |   ~     80 / s |
+| kuksa.grpc   <sup>(2)</sup> | async |   ~  2 500 / s |
+| kuksa.val.v1 <sup>(3)</sup> | async |   ~  6 500 / s |
+| kuksa.val.v1 <sup>(3)</sup> | sync  |   ~  9 000 / s |
+| databroker   <sup>(3)</sup> | sync  |   ~ 26 000 / s |
 
 <sup>1</sup> kuksa_client is using `kuksa_client.KuksaClientThread()`
 
 <sup>2</sup> kuksa.grpc is using `kuksa_client.grpc` without the legacy `kuksa_client.KuksaClientThread()` wrapping it
 
-<sup>3</sup> uses the generated grpc lib directly
+<sup>3</sup> uses the generated python grpc lib directly
 
 
 Improvements:
