@@ -98,7 +98,7 @@ With this in mind, databroker chose to make a clear distinction between signal p
 
 ### Enable "easy to use" user facing API
 
-So a simple example of what user facing APIs could be designed if there is a user API + provider API.
+This is meant to illustrate what type of user APIs that can be created depending on how the provider API looks like (assuming we have one).
 
 Use case:
 
