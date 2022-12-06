@@ -112,9 +112,12 @@ Something conceptually like this:
 3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
 4. User is notified when VALUE turns to true, and concludes that the door has now been locked.
 
-But what happens if another user calls set(..., false) i.e. tries to open the door before the actuator change has taken place?
+But what happens if the door fails to lock, e.g. the door is not close or the actuator is broken?
+* What should the user subscribe to for this information?
+* And how long should it wait before concluding that it failed?
+* And what happens if there is no provider of this actuator?
 
-_(a bit convoluted for a quick actuator like this, but applies to slower moving things)_
+Another question, a bit convoluted for a quick actuator like this (but applicable for slower moving things), is happens if another user calls set(..., false) before the actuator change has taken place?
 
 This can be solved by subscribing to both VALUE and TARGET_VALUE.
 
@@ -123,10 +126,6 @@ This can be solved by subscribing to both VALUE and TARGET_VALUE.
 3. Provider (subscribing to TARGET_VALUE) receives the request and starts actuating, providing VALUE when it changes.
 4. User is notified when VALUE turns true, and concludes that the door has now been locked, or the user is notified when TARGET_VALUE turns false, and knows that the operation was cancelled.
 
-But what happens if the door fails to lock, e.g. the door is not close or the actuator is broken?
-* What should the user subscribe to for this information?
-* And how long should it wait before concluding that it failed?
-* And what happens if there is no provider of this actuator?
 
 **The user API + provider API way.**
 
