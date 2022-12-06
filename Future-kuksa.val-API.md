@@ -96,7 +96,7 @@ When designing the databroker API, the method kuksa.val uses for providing signa
 
 With this in mind, databroker chose to make a clear distinction between signal providers and signal users. It doesn't use this terminology though. It does this by splitting the interface into two separate services, which are customized for their different requirements / use cases. It doesn't need to be implemented in this way in order to achieve the same design goal, though.
 
-### Enabling an "easy to use" user side API
+### Enable "easy to use" user facing API
 
 So a simple example of what user facing APIs could be designed if there is a user API + provider API.
 
