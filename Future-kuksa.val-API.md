@@ -317,7 +317,12 @@ Or if there are no providers.
 2. The server knows that there are no providers, providing that signal.
 3. The server sends a response "actuator failed" or "not available" back to the client
 
-This, I believe, represent an easier to use API for the user. Note also, that this puts the requirement to know the details of the actuator on the *actuator provider*, instead of the user or the server (except for presence detection done by the server).
+This, I believe, represent an easier to use API for the user.
+
+**Note**
+Doing it like this puts the requirement to know the details of the actuator on the actuator provider.
+
+The actuator provider is better suited to know of reasonable timeouts etc in comparison to the users of signals (or the server). The user doesn't need to know how long to wait for something or to which error to subscribe. The server would only have to handle the presence detection which is a generic feature that doesn't require knowledge of sensor specifics.
 
 
 # Example of a Provider&trade; method / API
