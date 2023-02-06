@@ -1,8 +1,7 @@
 
 |                 | Free Text                          | Short name                   | Exceptions/Comments          |
 | --------------- | ---------------------------------- | ---------------------------- | ---------------------------- |
-| Usage           | Documentation and Presentations    | Code, components, packages   |
-| --------------- | ---------------------------------- | ---------------------------- | ---------------------------- |
+| **Usage**       | Documentation and Presentations    | Code, components, packages   |
 | Databroker      | KUKSA.val Databroker               | databroker                   |
 | KUKSA.val Server| KUKSA.val Server                   | kuksa-server                 |
 | KUKSA.val Client| KUKSA.val Client                   | kuksa-client                 |
