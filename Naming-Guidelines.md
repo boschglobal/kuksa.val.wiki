@@ -13,7 +13,7 @@ This page gives guidelines on how to refer to components in KUKSA.val.
 | Databroker      | KUKSA.val Databroker               | databroker                   |  | https://github.com/eclipse/kuksa.val | <kuksa-org>/databroker
 | KUKSA.val Server| KUKSA.val Server                   | kuksa-server                 | | https://github.com/eclipse/kuksa.val | archived old location?
 | KUKSA.val Client| KUKSA.val Client                   | kuksa-client                 | split cli and lib? Do we need to add "python" somehwere, i.e. when we later maybe have RUST, Go, etc | https://github.com/eclipse/kuksa.val | <kuksa-org>/kuksa-client 
-| CAN Feeder      | KUKSA.val DBC Feeder               | dbc2val                      |
+| CAN Feeder      | KUKSA.val DBC Feeder               | dbc2val                      | maybe specific name depends on terminology discussion | https://github.com/eclipse/kuksa.val.feeders/tree/main/dbc2val | can-provider or can-feeder 
 | GPS Feeder      | KUKSA.val GPS Feeder               | gps                          |
 | SOME/IP Feeder  | KUKSA.val SOME/IP Feeder           | someip2val-vsomeip           |
 | Seat Service    | KUKSA.val Example Seat Service     | oci_vservice-seat?           | | https://github.com/eclipse/kuksa.val.services/tree/main/seat_service
