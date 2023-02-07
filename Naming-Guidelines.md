@@ -8,8 +8,8 @@ This page gives guidelines on how to refer to components in KUKSA.val.
 
 #Guidelines 
 
-|                 | Free Text                          | Preferred Short name         | Exceptions/Comments          |
-| --------------- | ---------------------------------- | ---------------------------- | ---------------------------- |
+|                 | Free Text                          | Preferred Short name         | Exceptions/Comments          | Current Repository | Potential future Repo
+| --------------- | ---------------------------------- | ---------------------------- | ---------------------------- | ------ | ----- |
 | **Usage**       | _Documentation and Presentations_  | _Code, components, packages_ |
 | Databroker      | KUKSA.val Databroker               | databroker                   |
 | KUKSA.val Server| KUKSA.val Server                   | kuksa-server                 |
@@ -17,3 +17,15 @@ This page gives guidelines on how to refer to components in KUKSA.val.
 | CAN Feeder      | KUKSA.val DBC Feeder               | dbc2val                      |
 | GPS Feeder      | KUKSA.val GPS Feeder               | gps                          |
 | SOME/IP Feeder  | KUKSA.val SOME/IP Feeder           | someip2val-vsomeip           |
+
+
+
+### History and comments
+"Historically", when the Eclipse KUKSA project was started with the scope of "Connected in-vehicle ecosystem", the components where rather domains, and as such their was kuksa.in-vehicle, kuksa.apps, kuksa.ide, kuksa.cloud and later kuksa.appstore. Several things since 2017
+ - Generally in writing we went to capitalize KUKSA, as it is in the logo (the trademark, "Wort/Bildmarke" may also say that, but actually not sure)
+ - We gained .hardware as project wie spun out .val, whoch was only part of kuksa.in-vehicle before, that also included parts from kuksa.apps, that whose descendents are not part of .services and .val.feeders, which are solely related to val.services
+ - We have since offcially retired the in-vehicle, .apps, .ide, and appstore
+
+### Way forward
+Like the table above ^^. Might make sense to write down how we should call our components. 
+An issue needed adressing is, do we need to keep the ".val" as in  KUKSA.(subproject)val (component)databroker, is KUKSA databroker really fine. Currently I (unconsciously) kept the .val around because I can use it to refer to databroker and val-server when I mean either, but hopefully that situation is rectified soon. Example FOSDEM 2023: For "newbies" it didn't matter but as this time I basically focussed on databroker alone slide.wise, and there were some people in audience who seemed to have touched val.server before, so there where questions in the break. So currently I use .val as some sort of glue.
