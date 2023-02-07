@@ -1,22 +1,23 @@
 This page gives guidelines on how to refer to components in KUKSA.val.
 
-#Intentions
+# Intentions
 
 * Free Text - Preferred name in pictures, presentations, documentations       |
 * Preferred Short name - Preferred name for directories, Docker images, Python packages, ...
 * Exceptions - Cases where "Preferred Short name" cannot be used, and what is then the preferred alternative!
 
-#Guidelines 
+# Guidelines 
 
 |                 | Free Text                          | Preferred Short name         | Exceptions/Comments          | Current Repository | Potential future Repo
 | --------------- | ---------------------------------- | ---------------------------- | ---------------------------- | ------ | ----- |
-| **Usage**       | _Documentation and Presentations_  | _Code, components, packages_ |  
 | Databroker      | KUKSA.val Databroker               | databroker                   |  | https://github.com/eclipse/kuksa.val | <kuksa-org>/databroker
 | KUKSA.val Server| KUKSA.val Server                   | kuksa-server                 | | https://github.com/eclipse/kuksa.val | archived old location?
 | KUKSA.val Client| KUKSA.val Client                   | kuksa-client                 | split cli and lib? Do we need to add "python" somehwere, i.e. when we later maybe have RUST, Go, etc | https://github.com/eclipse/kuksa.val | <kuksa-org>/kuksa-client 
 | CAN Feeder      | KUKSA.val DBC Feeder               | dbc2val                      |
 | GPS Feeder      | KUKSA.val GPS Feeder               | gps                          |
 | SOME/IP Feeder  | KUKSA.val SOME/IP Feeder           | someip2val-vsomeip           |
+| Seat Service    | KUKSA.val Example Seat Service     | oci_vservice-seat?           | | https://github.com/eclipse/kuksa.val.services/tree/main/seat_service
+| HVAC Service    | KUKSA.val Example HVAC Service     | oci_vservice-hvac?           | | https://github.com/eclipse/kuksa.val.services/tree/main/hvac_service
 
 
 
