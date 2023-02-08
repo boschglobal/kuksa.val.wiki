@@ -1,4 +1,4 @@
-## Client / component roles in relation to VSS
+## Roles / components in relation to VSS
 
 ### User
 A VSS user is a client that _uses_ VSS signals (as described by the VSS & VISS standards).
@@ -59,8 +59,7 @@ A VSS entry is an entry in a VSS specification. The entry specifies all the prop
 VSS signal, or put another way, the _the metadata_ of the signal.
 
 A VSS entry will specify the signal type, data type (of the signal values), unit, etc of the signal.
-The VSS entry can be assembled from multiple input sources and can be generated from certain
-templates specified in the `.vspec` files.
+The VSS entry can be assembled from multiple input sources and can be generated from templates specified in the `.vspec` files.
 
 A VSS entry will _not_ contain the value of the signal, as that is something only available
 at runtime (i.e. something that can be retrieved through an API).
