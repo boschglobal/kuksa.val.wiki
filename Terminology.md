@@ -1,3 +1,46 @@
+## Provider terminology
+### VSS User
+A VSS user is a client that is _using_ VSS signals.
+
+This includes:
+* Reading signals (of any VSS entry type)
+* Subscribing to signals (of any VSS entry type)
+* Setting / actuating signals (of VSS actuator type)
+
+In order to avoid confusion around what "setting" a signal means, it can be disambiguated
+by referring to it as "actuating a signal".
+
+This disambiguation is mostly necessary in contexts where providing a VSS signal is also
+possible / referred to, but in order to be consistent across the board it can be used everywhere.
+
+#### How it maps to access rights:
+| Access right   | Needed by                                                  |
+|----------------|------------------------------------------------------------|
+| `read`         | A client that needs to read and / or subscribe to a signal |
+| `actuate`      | A client that needs to actuate a signal                    |
+
+### VSS Provider
+A VSS provider is a client that is _providing_ VSS signals.
+
+This includes:
+* Providing a signal value (for any VSS entry type)
+* Providing the actuation (for VSS actuator type)
+
+When there is a need to disambiguate between providers who only provides signal values
+and providers that only provides the actuation part, these can be referred to as:
+
+* Actuation provider
+* Value provider (or Data provider)
+
+#### How it maps to access rights:
+| Access right        | Needed by                                                    |
+|---------------------|--------------------------------------------------------------|
+| `provide`           | A client that needs to provide a VSS signal. This includes both `provide:value` and `provide:actuation` |
+| `provide:value`     | A client that needs to provide the value of a VSS signal     |
+| `provide:actuation` | A client that needs to provide the actuation of a VSS signal |
+
+
+
 ## Feeder vs Provider
 
 Excerpts from chat (5th December):
