@@ -1,31 +1,3 @@
-## Vehicle Signal Specification
-### Signal
-This is the _signal_ in the Vehicle _Signal_ Specification. It's used as an overarching
-term to refer to the entity identified by a dot-separated string in VSS, i.e. `Vehicle.Speed`.
-
-A signal can be of different types, for example an `Actuator`, `Sensor` or `Attribute`.
-The signal will have certain properties associated with it, for example the data type of its
-value. This is specified in a [VSS entry](#vss-entry).
-
-### Entry
-A VSS entry is an entry in a VSS specification. The entry specifies all the properties of a
-VSS signal, or put another way, the _the metadata_ of the signal.
-
-A VSS entry will specify the signal type, data type (of the signal values), unit, etc of the signal.
-The VSS entry can be assembled from multiple input sources and can be generated from certain
-templates specified in the `.vspec` files.
-
-A VSS entry will _not_ contain the value of the signal, as that is something only available
-at runtime (i.e. something that can be retrieved through an API).
-
-### Value
-A VSS value is the value of a signal. The data type of the value must match the data type
-specified in the VSS entry for the signal.
-
-### Datapoint
-A datapoint is the value of a signal at a specific time (i.e. value + timestamp).
-This can generally be retrieved through the various API:s used with VSS, i.e. VISS.
-
 ## Client / component roles in relation to VSS
 
 ### User
@@ -72,6 +44,34 @@ and providers that only provides the actuation part, these can be referred to as
 *Currently,* `provide:actuation` *would simply map to `read` in terms of access rights needed.*
 *The main point of having it, is that it clearly denotes the intent of the access right, which is a prerequisite*
 *for being able to map it to the required access rights along with the evolution of the implementation.*
+
+## Vehicle Signal Specification
+### Signal
+This is the _signal_ in the Vehicle _Signal_ Specification. It's used as an overarching
+term to refer to the entity identified by a dot-separated string in VSS, i.e. `Vehicle.Speed`.
+
+A signal can be of different types, for example an `Actuator`, `Sensor` or `Attribute`.
+The signal will have certain properties associated with it, for example the data type of its
+value. This is specified in a [VSS entry](#vss-entry).
+
+### Entry
+A VSS entry is an entry in a VSS specification. The entry specifies all the properties of a
+VSS signal, or put another way, the _the metadata_ of the signal.
+
+A VSS entry will specify the signal type, data type (of the signal values), unit, etc of the signal.
+The VSS entry can be assembled from multiple input sources and can be generated from certain
+templates specified in the `.vspec` files.
+
+A VSS entry will _not_ contain the value of the signal, as that is something only available
+at runtime (i.e. something that can be retrieved through an API).
+
+### Value
+A VSS value is the value of a signal. The data type of the value must match the data type
+specified in the VSS entry for the signal.
+
+### Datapoint
+A datapoint is the value of a signal at a specific time (i.e. value + timestamp).
+This can generally be retrieved through the various API:s used with VSS, i.e. VISS.
 
 ## Discussion
 
