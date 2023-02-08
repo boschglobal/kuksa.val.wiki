@@ -52,7 +52,7 @@ term to refer to the entity identified by a dot-separated string in VSS, i.e. `V
 
 A signal can be of different types, for example an `Actuator`, `Sensor` or `Attribute`.
 The signal will have certain properties associated with it, for example the data type of its
-value. This is specified in a [VSS entry](#vss-entry).
+value. This is specified in the [VSS entry](#vss-entry) for the signal.
 
 ### Entry
 A VSS entry is an entry in a VSS specification. The entry specifies all the properties of a
