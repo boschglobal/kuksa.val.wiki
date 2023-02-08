@@ -1,6 +1,7 @@
-## Provider terminology
+## Client / component roles in relation to VSS
+
 ### VSS User
-A VSS user is a client that is _using_ VSS signals.
+A VSS user is a client that is _using_ VSS signals (roughly as it's described by the VSS & VISS standards).
 
 This includes:
 * Reading signals (of any VSS entry type)
