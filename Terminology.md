@@ -4,9 +4,9 @@
 A VSS user is a client that is _using_ VSS signals (roughly as it's described by the VSS & VISS standards).
 
 This includes:
-* Reading signals (of any VSS entry type)
-* Subscribing to signals (of any VSS entry type)
-* Setting / actuating signals (of VSS actuator type)
+* Reading signals (any signal type)
+* Subscribing to signals (any signal type)
+* Setting / actuating signals (only for actuator signals)
 
 In order to avoid confusion around what "setting" a signal means, it can be disambiguated
 by referring to it as "actuating a signal".
@@ -24,8 +24,8 @@ possible / referred to, but in order to be consistent across the board it can be
 A VSS provider is a client that is _providing_ VSS signals.
 
 This includes:
-* Providing a signal value (for any VSS entry type)
-* Providing the actuation (for VSS actuator type)
+* Providing a signal value (for any signal type)
+* Providing the actuation (only for actuator signals)
 
 When there is a need to disambiguate between providers who only provides signal values
 and providers that only provides the actuation part, these can be referred to as:
