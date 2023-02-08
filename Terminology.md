@@ -14,7 +14,7 @@ by referring to it as "actuating a signal".
 This disambiguation is mostly necessary in contexts where providing a VSS signal is also
 possible / referred to, but in order to be consistent across the board it can be used everywhere.
 
-#### How it maps to access rights:
+**How it maps to access rights**
 | Access right   | Needed by                                                  |
 |----------------|------------------------------------------------------------|
 | `read`         | A client that needs to read and / or subscribe to a signal |
@@ -31,18 +31,23 @@ When there is a need to disambiguate between providers who only provides signal 
 and providers that only provides the actuation part, these can be referred to as:
 
 * Actuation provider
-* Value provider (or Data provider)
+* Data provider (or Value provider)
 
-#### How it maps to access rights:
+**How it maps to access rights**
 | Access right        | Needed by                                                    |
 |---------------------|--------------------------------------------------------------|
 | `provide`           | A client that needs to provide a VSS signal. This includes both `provide:value` and `provide:actuation` |
 | `provide:value`     | A client that needs to provide the value of a VSS signal     |
 | `provide:actuation` | A client that needs to provide the actuation of a VSS signal |
 
+*Note:*<br>
+*Currently,* `provide:actuation` *would simply map to `read` in terms of access rights needed.*
+*The main point of having it, is that it clearly denotes the intent of the access right, which is a prerequisite*
+*for being able to map it to the required access rights along with the evolution of the implementation.*
 
+## Discussion
 
-## Feeder vs Provider
+### Feeder vs Provider
 
 Excerpts from chat (5th December):
 
