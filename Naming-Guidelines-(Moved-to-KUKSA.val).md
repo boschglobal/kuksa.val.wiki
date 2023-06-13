@@ -1,0 +1,1 @@
+Content moved to https://github.com/eclipse/kuksa.val/wiki/KUKSA.val-Naming-Guidelines
