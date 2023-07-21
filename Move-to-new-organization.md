@@ -10,3 +10,5 @@ Use ``` transfer ``` button or ``` git filter-branch --subdirectory-filter <path
 download the issues and upload it in the new location. 
 * How to deal with forks:
 Either write some code to notify all fork owners or communciate it through public channels that the forks need to add a new remote origin.
+
+See also: https://github.com/eclipse/kuksa.val/wiki/Proposal-for-splitting-of-KUKSA.val
