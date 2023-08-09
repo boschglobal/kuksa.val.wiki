@@ -14,7 +14,7 @@ Either write some code to notify all fork owners or communciate it through publi
 See also: https://github.com/eclipse/kuksa.val/wiki/Proposal-for-splitting-of-KUKSA.val
 
 ## Things to note
-Inn the new eclipse-kuksa orga the actions do not have automatically write permissions. We need to check if they need them and add them in the actions. This would mean to add:
+In the new eclipse-kuksa orga the actions do not have automatically write permissions. We need to check if they need them and add them in the actions. This would mean to add:
 ```
 permissions: write
 ```
